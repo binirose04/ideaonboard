@@ -463,7 +463,42 @@ export default function App() {
   function toggleAccordion(n) {
     const item = document.getElementById(`it${n}`);
     if (!item) return;
+    if (item.closest("#page4")) {
+      showPreOnboardingDetails(n);
+      return;
+    }
     item.classList.toggle("is-open");
+  }
+
+  function restorePreOnboardingPanel() {
+    const panel = document.getElementById("preonboardingDetailPanel");
+    const activeBody = panel?.querySelector(".accordion-body");
+    if (!panel || !activeBody) return;
+
+    const owner = document.getElementById(activeBody.dataset.ownerItem || "");
+    if (owner) owner.appendChild(activeBody);
+    panel.classList.remove("active");
+    panel.innerHTML = "";
+  }
+
+  function showPreOnboardingDetails(n) {
+    const item = document.getElementById(`it${n}`);
+    const panel = document.getElementById("preonboardingDetailPanel");
+    if (!item || !panel) return;
+
+    const isAlreadyOpen = item.classList.contains("is-open");
+    restorePreOnboardingPanel();
+    document.querySelectorAll("#page4 .checklist-item.is-open").forEach((openItem) => openItem.classList.remove("is-open"));
+
+    if (isAlreadyOpen) return;
+
+    const body = item.querySelector(".accordion-body");
+    if (!body) return;
+
+    body.dataset.ownerItem = item.id;
+    item.classList.add("is-open");
+    panel.appendChild(body);
+    panel.classList.add("active");
   }
 
   function toggleDetails(id, btn) {
@@ -476,12 +511,15 @@ export default function App() {
     const currentItem = document.getElementById(`it${n}`);
     if (!checkbox || !currentItem) return;
 
+    const activeDetailOwner = document.querySelector("#preonboardingDetailPanel .accordion-body")?.dataset.ownerItem;
+    const isActiveDetail = activeDetailOwner === currentItem.id;
+
     if (checkbox.checked) {
       currentItem.classList.add("completed");
-      currentItem.classList.remove("is-open");
+      if (!isActiveDetail) currentItem.classList.remove("is-open");
     } else {
       currentItem.classList.remove("completed");
-      currentItem.classList.add("is-open");
+      currentItem.classList.toggle("is-open", isActiveDetail);
     }
     saveChecklistProgress();
     syncChromeForStep(stepRef.current);
@@ -500,6 +538,7 @@ export default function App() {
   }
 
   function restoreChecklistProgress(checklist = []) {
+    restorePreOnboardingPanel();
     for (let i = 1; i <= PRE_ONBOARDING_TASKS.length; i += 1) {
       const item = document.getElementById(`it${i}`);
       const checkbox = document.getElementById(`c${i}`);
@@ -507,7 +546,6 @@ export default function App() {
       item?.classList.remove("completed", "is-open", "locked");
     }
 
-    document.getElementById("it1")?.classList.add("is-open");
     checklist.forEach((isChecked, index) => {
       const step = index + 1;
       const checkbox = document.getElementById(`c${step}`);
@@ -1204,72 +1242,115 @@ export default function App() {
                 font-weight: 700;
                 text-transform: uppercase;
               }
-              #page4 .preonboarding-task-map {
+              #page4 .preonboarding-checklist-grid {
                 display: grid;
                 grid-template-columns: repeat(3, minmax(0, 1fr));
                 border: 1px solid var(--border-color);
                 margin-bottom: 24px;
                 background: #fff;
               }
-              #page4 .preonboarding-task-map a {
-                min-height: 118px;
-                padding: 18px;
-                border-right: 1px solid var(--border-color);
-                border-bottom: 1px solid var(--border-color);
-                text-decoration: none;
-                color: var(--text-main);
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-                transition: background 0.2s ease, color 0.2s ease;
-              }
-              #page4 .preonboarding-task-map a:nth-child(3n) { border-right: 0; }
-              #page4 .preonboarding-task-map a:nth-last-child(-n+3) { border-bottom: 0; }
-              #page4 .preonboarding-task-map a:hover {
-                background: #fff3ed;
-                color: var(--primary-color);
-              }
-              #page4 .task-map-top {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 12px;
-              }
-              #page4 .task-map-top i {
-                color: var(--primary-color);
-                font-size: 1.45rem;
-              }
-              #page4 .task-map-top span {
-                color: var(--text-muted);
-                font-size: 0.78rem;
-                font-weight: 800;
-                text-transform: uppercase;
-              }
-              #page4 .preonboarding-task-map b {
-                font-size: 1rem;
-                line-height: 1.3;
-              }
               #page4 .checklist-item {
                 display: grid;
                 grid-template-columns: 1fr;
-                margin-bottom: 12px;
+                margin: 0;
+                border-width: 0 1px 1px 0;
+                min-width: 0;
               }
+              #page4 .checklist-item:nth-child(3n) { border-right: 0; }
+              #page4 .checklist-item:nth-last-child(-n+3) { border-bottom: 0; }
               #page4 .checklist-item.locked {
                 opacity: 1;
                 background: var(--bg-card);
                 border-color: var(--border-color);
               }
               #page4 .checklist-header {
-                min-height: 74px;
+                min-height: 190px;
+                position: relative;
+                padding: 26px 86px 28px 26px;
+                align-items: flex-start;
+                border: 0;
+                transition: background 0.2s ease;
+              }
+              #page4 .checklist-header:hover {
+                background: #fff8f4;
               }
               #page4 .checklist-header-left {
                 min-width: 0;
+                flex: 1;
+                display: block;
+              }
+              #page4 .setup-task-icon {
+                display: block;
+                color: var(--primary-color);
+                font-size: 1.55rem;
+                line-height: 1;
+                margin-bottom: 22px;
+              }
+              #page4 .setup-task-index {
+                position: absolute;
+                right: 26px;
+                top: 26px;
+                color: var(--text-muted);
+                font-size: 0.82rem;
+                font-weight: 800;
+                letter-spacing: 0.04em;
+              }
+              #page4 .check-box {
+                position: absolute;
+                right: 26px;
+                bottom: 26px;
+                transform: none;
+                background: #fff;
+                width: 30px;
+                height: 30px;
+                border-radius: 0;
+                border: 2px solid var(--border-color);
+                box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+              }
+              #page4 .check-box:active { transform: scale(0.9); }
+              #page4 .check-box:hover {
+                border-color: var(--success-color);
+                background: #f8fff9;
+              }
+              #page4 .check-box:checked {
+                transform: scale(1);
+                background-color: var(--success-color);
+                border-color: var(--success-color);
+              }
+              #page4 .check-box:checked::after {
+                left: 9px;
+                top: 4px;
+                width: 7px;
+                height: 14px;
+                border-color: #fff;
+                border-width: 0 3px 3px 0;
+              }
+              #page4 .check-box:focus-visible {
+                outline: 3px solid rgba(22, 163, 74, 0.2);
+                outline-offset: 3px;
+              }
+              #page4 .accordion-chevron {
+                position: absolute;
+                right: 66px;
+                bottom: 28px;
+                top: auto;
+                transform: none;
+              }
+              #page4 .checklist-item.is-open .accordion-chevron {
+                transform: rotate(180deg);
               }
               #page4 .item-title {
                 display: flex;
                 align-items: center;
                 gap: 10px;
                 flex-wrap: wrap;
+                padding-right: 0;
+              }
+              #page4 .item-title > span {
+                color: var(--secondary-color);
+                font-size: 1.12rem;
+                line-height: 1.3;
+                font-weight: 800;
               }
               #page4 .item-title::after {
                 content: "Optional guide";
@@ -1285,6 +1366,11 @@ export default function App() {
               #page4 .checklist-item.is-open:not(.completed) {
                 box-shadow: none;
                 border-color: var(--primary-color);
+                background: #fff8f4;
+              }
+              #page4 .checklist-item.is-open .checklist-header {
+                min-height: 190px;
+                border-bottom: 0;
               }
               #page4 .checklist-item.completed {
                 border-color: rgba(22, 163, 74, 0.35);
@@ -1292,6 +1378,23 @@ export default function App() {
               }
               #page4 .accordion-body {
                 background: #fff;
+                border-top: 0;
+              }
+              #page4 .preonboarding-detail-panel {
+                display: none;
+                border: 1px solid var(--border-color);
+                border-top: 4px solid var(--primary-color);
+                background: #fff;
+                margin-top: 24px;
+              }
+              #page4 .preonboarding-detail-panel.active {
+                display: block;
+              }
+              #page4 .preonboarding-detail-panel .accordion-body {
+                display: block !important;
+                padding: 26px;
+                border-top: 0;
+                animation: slideDownFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
               }
               #page4 .download-box {
                 box-shadow: none;
@@ -1299,29 +1402,45 @@ export default function App() {
               }
               @media (max-width: 980px) {
                 #page4 .preonboarding-intro { grid-template-columns: 1fr; }
-                #page4 .preonboarding-task-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-                #page4 .preonboarding-task-map a:nth-child(3n) { border-right: 1px solid var(--border-color); }
-                #page4 .preonboarding-task-map a:nth-child(2n) { border-right: 0; }
-                #page4 .preonboarding-task-map a:nth-last-child(-n+3) { border-bottom: 1px solid var(--border-color); }
-                #page4 .preonboarding-task-map a:nth-last-child(-n+2) { border-bottom: 0; }
+                #page4 .preonboarding-checklist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                #page4 .checklist-item:nth-child(3n) { border-right: 1px solid var(--border-color); }
+                #page4 .checklist-item:nth-child(2n) { border-right: 0; }
+                #page4 .checklist-item:nth-last-child(-n+3) { border-bottom: 1px solid var(--border-color); }
+                #page4 .checklist-item:nth-last-child(-n+2) { border-bottom: 0; }
               }
               @media (max-width: 640px) {
                 #page4 .preonboarding-copy,
                 #page4 .setup-status { padding: 20px; }
-                #page4 .preonboarding-task-map { grid-template-columns: 1fr; }
-                #page4 .preonboarding-task-map a,
-                #page4 .preonboarding-task-map a:nth-child(2n),
-                #page4 .preonboarding-task-map a:nth-child(3n) {
+                #page4 .preonboarding-checklist-grid { grid-template-columns: 1fr; }
+                #page4 .checklist-item,
+                #page4 .checklist-item:nth-child(2n),
+                #page4 .checklist-item:nth-child(3n) {
                   border-right: 0;
                   border-bottom: 1px solid var(--border-color);
                 }
-                #page4 .preonboarding-task-map a:last-child { border-bottom: 0; }
+                #page4 .checklist-item:last-child { border-bottom: 0; }
                 #page4 .setup-status-grid { grid-template-columns: 1fr; }
                 #page4 .setup-status-cell {
                   border-right: 0;
                   border-bottom: 1px solid var(--border-color);
                 }
                 #page4 .setup-status-cell:last-child { border-bottom: 0; }
+                #page4 .checklist-header {
+                  min-height: 154px;
+                  padding: 22px 78px 24px 22px;
+                }
+                #page4 .check-box {
+                  right: 22px;
+                  bottom: 22px;
+                }
+                #page4 .accordion-chevron {
+                  right: 60px;
+                  bottom: 24px;
+                }
+                #page4 .setup-task-index {
+                  right: 22px;
+                  top: 22px;
+                }
               }
             `}</style>
             <div className="preonboarding-intro">
@@ -1361,30 +1480,16 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <div className="preonboarding-task-map" aria-label="Pre-onboarding quick links">
-              {PRE_ONBOARDING_TASKS.map((task, index) => (
-                <a key={task.titleEn} href={`#it${index + 1}`} onClick={(event) => {
-                  event.preventDefault();
-                  const item = document.getElementById(`it${index + 1}`);
-                  item?.classList.add("is-open");
-                  item?.scrollIntoView({ behavior: "smooth", block: "center" });
-                }}>
-                  <div className="task-map-top">
-                    <i className={`ph ${task.icon}`}></i>
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                  </div>
-                  <b className="lang-en">{task.titleEn}</b>
-                  <b className="lang-ar">{task.titleAr}</b>
-                </a>
-              ))}
-            </div>
-            <div className="checklist-item is-open" id="it1">
+            <div className="preonboarding-checklist-grid">
+            <div className="checklist-item" id="it1">
               <div className="checklist-header" onClick={() => toggleAccordion(1)}>
                 <div className="checklist-header-left">
+                  <i className="ph ph-download-simple setup-task-icon"></i>
+                  <span className="setup-task-index">01</span>
                   <input type="checkbox" className="check-box" id="c1" onClick={(event) => event.stopPropagation()} onChange={() => markStep(1)} />
                   <span className="item-title">
-                    <span className="lang-en">Download &amp; Installation</span>
-                    <span className="lang-ar">1. التحميل والتثبيت</span>
+                    <span className="lang-en">Install IDEA StatiCa</span>
+                    <span className="lang-ar">تثبيت IDEA StatiCa</span>
                   </span>
                 </div>
                 <i className="ph ph-caret-down accordion-chevron"></i>
@@ -1501,10 +1606,12 @@ export default function App() {
             <div className="checklist-item" id="it2">
               <div className="checklist-header" onClick={() => toggleAccordion(2)}>
                 <div className="checklist-header-left">
+                  <i className="ph ph-lock-key setup-task-icon"></i>
+                  <span className="setup-task-index">02</span>
                   <input type="checkbox" className="check-box" id="c2" onClick={(event) => event.stopPropagation()} onChange={() => markStep(2)} />
                   <span className="item-title">
-                    <span className="lang-en">Selecting Products from the License Pool</span>
-                    <span className="lang-ar">2. تحديد المنتجات من مجموعة التراخيص</span>
+                    <span className="lang-en">Reserve your products</span>
+                    <span className="lang-ar">حجز المنتجات</span>
                   </span>
                 </div>
                 <i className="ph ph-caret-down accordion-chevron"></i>
@@ -1629,10 +1736,12 @@ export default function App() {
             <div className="checklist-item" id="it3">
               <div className="checklist-header" onClick={() => toggleAccordion(3)}>
                 <div className="checklist-header-left">
+                  <i className="ph ph-plugs-connected setup-task-icon"></i>
+                  <span className="setup-task-index">03</span>
                   <input type="checkbox" className="check-box" id="c3" onClick={(event) => event.stopPropagation()} onChange={() => markStep(3)} />
                   <span className="item-title">
-                    <span className="lang-en">Supported BIM Integrations</span>
-                    <span className="lang-ar">3. تكاملات BIM المدعومة</span>
+                    <span className="lang-en">Check your BIM integration</span>
+                    <span className="lang-ar">التحقق من تكامل BIM</span>
                   </span>
                 </div>
                 <i className="ph ph-caret-down accordion-chevron"></i>
@@ -1779,10 +1888,12 @@ export default function App() {
             <div className="checklist-item" id="it4">
               <div className="checklist-header" onClick={() => toggleAccordion(4)}>
                 <div className="checklist-header-left">
+                  <i className="ph ph-lifebuoy setup-task-icon"></i>
+                  <span className="setup-task-index">04</span>
                   <input type="checkbox" className="check-box" id="c4" onClick={(event) => event.stopPropagation()} onChange={() => markStep(4)} />
                   <span className="item-title">
-                    <span className="lang-en">IDEA StatiCa Support Center</span>
-                    <span className="lang-ar">4. مركز دعم IDEA StatiCa</span>
+                    <span className="lang-en">Bookmark the Support Center</span>
+                    <span className="lang-ar">حفظ مركز الدعم</span>
                   </span>
                 </div>
                 <i className="ph ph-caret-down accordion-chevron"></i>
@@ -1899,10 +2010,12 @@ export default function App() {
             <div className="checklist-item" id="it5">
               <div className="checklist-header" onClick={() => toggleAccordion(5)}>
                 <div className="checklist-header-left">
+                  <i className="ph ph-cube-focus setup-task-icon"></i>
+                  <span className="setup-task-index">05</span>
                   <input type="checkbox" className="check-box" id="c5" onClick={(event) => event.stopPropagation()} onChange={() => markStep(5)} />
                   <span className="item-title">
-                    <span className="lang-en">IDEA StatiCa Viewer</span>
-                    <span className="lang-ar">5. عارض IDEA StatiCa</span>
+                    <span className="lang-en">Try IDEA StatiCa Viewer</span>
+                    <span className="lang-ar">تجربة عارض IDEA StatiCa</span>
                   </span>
                 </div>
                 <i className="ph ph-caret-down accordion-chevron"></i>
@@ -2011,10 +2124,12 @@ export default function App() {
             <div className="checklist-item" id="it6">
               <div className="checklist-header" onClick={() => toggleAccordion(6)}>
                 <div className="checklist-header-left">
+                  <i className="ph ph-books setup-task-icon"></i>
+                  <span className="setup-task-index">06</span>
                   <input type="checkbox" className="check-box" id="c6" onClick={(event) => event.stopPropagation()} onChange={finalValidate} />
                   <span className="item-title">
-                    <span className="lang-en">IDEA StatiCa Connection Library</span>
-                    <span className="lang-ar">6. مكتبة وصلات IDEA StatiCa</span>
+                    <span className="lang-en">Explore the Connection Library</span>
+                    <span className="lang-ar">استكشاف مكتبة الوصلات</span>
                   </span>
                 </div>
                 <i className="ph ph-caret-down accordion-chevron"></i>
@@ -2104,6 +2219,8 @@ export default function App() {
                 </div>
               </div>
             </div>
+            </div>
+            <div id="preonboardingDetailPanel" className="preonboarding-detail-panel" aria-live="polite"></div>
           </div>
           <div id="page5" className="page">
             <div className="premium-schedule">
