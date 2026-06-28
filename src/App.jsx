@@ -46,6 +46,92 @@ const ONBOARDING_SESSIONS = [
     demioUrl: "https://my.demio.com/",
   },
 ];
+const PRE_ONBOARDING_TASKS = [
+  {
+    icon: "ph-download-simple",
+    titleEn: "Install IDEA StatiCa",
+    titleAr: "تثبيت IDEA StatiCa",
+    metaEn: "~710 MB installer",
+    metaAr: "ملف تثبيت ~710 ميجابايت",
+    descriptionEn: "Download the latest version, run the installer, then launch the app once to confirm it opens correctly.",
+    descriptionAr: "قم بتحميل أحدث إصدار، وتشغيل ملف التثبيت، ثم افتح التطبيق مرة واحدة للتأكد من أنه يعمل بشكل صحيح.",
+    actionEn: "Download software",
+    actionAr: "تحميل البرنامج",
+    href: "https://www.ideastatica.com/product-downloads",
+    stepsEn: ["Download the latest version", "Run the installer", "Open IDEA StatiCa"],
+    stepsAr: ["تحميل أحدث إصدار", "تشغيل المثبت", "فتح IDEA StatiCa"],
+  },
+  {
+    icon: "ph-lock-key",
+    titleEn: "Reserve your products",
+    titleAr: "حجز المنتجات",
+    metaEn: "License pool",
+    metaAr: "مجموعة التراخيص",
+    descriptionEn: "Open License Setup and reserve only the products you need so the shared company pool stays available for others.",
+    descriptionAr: "افتح إعدادات الترخيص واحجز المنتجات التي تحتاجها فقط حتى تبقى مجموعة الشركة المشتركة متاحة للآخرين.",
+    actionEn: "Read license guide",
+    actionAr: "قراءة دليل الترخيص",
+    href: "https://www.ideastatica.com/support-center/how-to-set-which-products-i-take-from-the-license-pool",
+    stepsEn: ["Open License Setup", "Select products", "Reserve products"],
+    stepsAr: ["فتح إعداد الترخيص", "تحديد المنتجات", "حجز المنتجات"],
+  },
+  {
+    icon: "ph-plugs-connected",
+    titleEn: "Check your BIM integration",
+    titleAr: "التحقق من تكامل BIM",
+    metaEn: "CAD / FEA links",
+    metaAr: "روابط CAD / FEA",
+    descriptionEn: "Select your modelling or analysis software and follow the matching integration instructions.",
+    descriptionAr: "حدد برنامج النمذجة أو التحليل الخاص بك واتبع تعليمات التكامل المناسبة.",
+    actionEn: "Open integrations",
+    actionAr: "فتح التكاملات",
+    href: "https://www.ideastatica.com/bim-integrations",
+    stepsEn: ["Open integrations", "Choose your software", "Follow the guide"],
+    stepsAr: ["فتح التكاملات", "اختيار البرنامج", "اتباع الدليل"],
+  },
+  {
+    icon: "ph-lifebuoy",
+    titleEn: "Bookmark the Support Center",
+    titleAr: "حفظ مركز الدعم",
+    metaEn: "Help articles",
+    metaAr: "مقالات المساعدة",
+    descriptionEn: "Keep the Support Center ready for tutorials, webinars, videos, theory notes, verifications, knowledge base and FAQ.",
+    descriptionAr: "احتفظ بمركز الدعم للوصول إلى الدروس، الندوات، الفيديوهات، الملاحظات النظرية، التحققات، قاعدة المعرفة والأسئلة الشائعة.",
+    actionEn: "Open support center",
+    actionAr: "فتح مركز الدعم",
+    href: "https://www.ideastatica.com/support-center",
+    stepsEn: ["Open Support Center", "Search a topic", "Save useful guides"],
+    stepsAr: ["فتح مركز الدعم", "البحث عن موضوع", "حفظ الأدلة المفيدة"],
+  },
+  {
+    icon: "ph-cube-focus",
+    titleEn: "Try IDEA StatiCa Viewer",
+    titleAr: "تجربة عارض IDEA StatiCa",
+    metaEn: "Browser viewer",
+    metaAr: "عارض عبر المتصفح",
+    descriptionEn: "Open the web viewer and test how to upload, inspect, rotate and share an IDEA connection model.",
+    descriptionAr: "افتح العارض عبر المتصفح وجرب رفع نموذج وصلة IDEA وفحصه وتدويره ومشاركته.",
+    actionEn: "Open viewer",
+    actionAr: "فتح العارض",
+    href: "https://viewer.ideastatica.com/",
+    stepsEn: ["Open Viewer", "Upload a file", "Inspect the model"],
+    stepsAr: ["فتح العارض", "رفع ملف", "فحص النموذج"],
+  },
+  {
+    icon: "ph-books",
+    titleEn: "Explore the Connection Library",
+    titleAr: "استكشاف مكتبة الوصلات",
+    metaEn: "Design templates",
+    metaAr: "قوالب تصميم",
+    descriptionEn: "Browse connection examples so you know where to find a starting point during future projects.",
+    descriptionAr: "تصفح أمثلة الوصلات حتى تعرف أين تجد نقطة بداية في المشاريع القادمة.",
+    actionEn: "Open library",
+    actionAr: "فتح المكتبة",
+    href: "https://connectionlibrary.ideastatica.com/",
+    stepsEn: ["Open Library", "Search geometry", "Use a template"],
+    stepsAr: ["فتح المكتبة", "البحث عن الشكل", "استخدام قالب"],
+  },
+];
 const STEP_ALIASES = {
   overview: 1,
   community: 2,
@@ -108,6 +194,10 @@ function getInitialLanguage() {
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function isPreOnboardingComplete() {
+  return Array.from({ length: PRE_ONBOARDING_TASKS.length }, (_, index) => document.getElementById(`c${index + 1}`)?.checked).every(Boolean);
 }
 
 function parseLocalDate(dateString) {
@@ -309,7 +399,7 @@ export default function App() {
     if (backBtn) backBtn.style.visibility = nextStep === 1 ? "hidden" : "visible";
     if (nextBtn) {
       nextBtn.style.display = nextStep === 5 ? "none" : "inline-flex";
-      nextBtn.disabled = nextStep === 4 && !document.getElementById("c6")?.checked;
+      nextBtn.disabled = nextStep === 4 && !isPreOnboardingComplete();
     }
     if (startText) startText.style.display = nextStep === 1 ? "inline" : "none";
     if (standardText) standardText.style.display = nextStep > 1 ? "inline" : "none";
@@ -347,9 +437,9 @@ export default function App() {
       return;
     }
 
-    if (currentStep === 4 && delta > 0 && !document.getElementById("c6")?.checked) {
+    if (currentStep === 4 && delta > 0 && !isPreOnboardingComplete()) {
       const isAr = getApp()?.classList.contains("ar-active");
-      window.alert(isAr ? "يرجى إكمال جميع متطلبات التنفيذ أولاً" : "Please complete all implementation steps first.");
+      window.alert(isAr ? "يرجى إكمال قائمة التجهيز أولاً" : "Please complete the setup checklist first.");
       return;
     }
 
@@ -372,7 +462,7 @@ export default function App() {
 
   function toggleAccordion(n) {
     const item = document.getElementById(`it${n}`);
-    if (!item || item.classList.contains("locked")) return;
+    if (!item) return;
     item.classList.toggle("is-open");
   }
 
@@ -388,47 +478,21 @@ export default function App() {
 
     if (checkbox.checked) {
       currentItem.classList.add("completed");
-      if (n < 6) {
-        const nextItem = document.getElementById(`it${n + 1}`);
-        nextItem?.classList.remove("locked");
-        currentItem.classList.remove("is-open");
-        nextItem?.classList.add("is-open");
-      }
+      currentItem.classList.remove("is-open");
     } else {
       currentItem.classList.remove("completed");
       currentItem.classList.add("is-open");
-      for (let i = n + 1; i <= 6; i += 1) {
-        const item = document.getElementById(`it${i}`);
-        const downstreamCheckbox = document.getElementById(`c${i}`);
-        item?.classList.add("locked");
-        item?.classList.remove("completed");
-        if (downstreamCheckbox) downstreamCheckbox.checked = false;
-      }
     }
     saveChecklistProgress();
     syncChromeForStep(stepRef.current);
   }
 
   function finalValidate() {
-    const checkbox = document.getElementById("c6");
-    const currentItem = document.getElementById("it6");
-    const nextBtn = document.getElementById("nextBtn");
-    if (!checkbox || !currentItem) return;
-
-    if (checkbox.checked) {
-      currentItem.classList.add("completed");
-      currentItem.classList.remove("is-open");
-      if (nextBtn) nextBtn.disabled = false;
-    } else {
-      currentItem.classList.remove("completed");
-      currentItem.classList.add("is-open");
-      if (nextBtn) nextBtn.disabled = true;
-    }
-    saveChecklistProgress();
+    markStep(6);
   }
 
   function getChecklistProgress() {
-    return Array.from({ length: 6 }, (_, index) => Boolean(document.getElementById(`c${index + 1}`)?.checked));
+    return Array.from({ length: PRE_ONBOARDING_TASKS.length }, (_, index) => Boolean(document.getElementById(`c${index + 1}`)?.checked));
   }
 
   function saveChecklistProgress() {
@@ -436,13 +500,11 @@ export default function App() {
   }
 
   function restoreChecklistProgress(checklist = []) {
-    for (let i = 1; i <= 6; i += 1) {
+    for (let i = 1; i <= PRE_ONBOARDING_TASKS.length; i += 1) {
       const item = document.getElementById(`it${i}`);
       const checkbox = document.getElementById(`c${i}`);
       if (checkbox) checkbox.checked = false;
-      item?.classList.remove("completed", "is-open");
-      if (i > 1) item?.classList.add("locked");
-      if (i === 1) item?.classList.remove("locked");
+      item?.classList.remove("completed", "is-open", "locked");
     }
 
     document.getElementById("it1")?.classList.add("is-open");
@@ -451,8 +513,7 @@ export default function App() {
       const checkbox = document.getElementById(`c${step}`);
       if (!isChecked || !checkbox) return;
       checkbox.checked = true;
-      if (step < 6) markStep(step);
-      if (step === 6) finalValidate();
+      markStep(step);
     });
     syncChromeForStep(stepRef.current);
   }
@@ -1077,10 +1138,246 @@ export default function App() {
             </div>
           </div>
           <div id="page4" className="page">
-            <h1 className="lang-en">Getting Started Guide</h1>
-            <h1 className="lang-ar">دليل البدء</h1>
-            <p className="lang-en" style={{marginBottom: "24px"}}>Follow the steps below. Once you complete a step, check the box to unlock the next section.</p>
-            <p className="lang-ar" style={{marginBottom: "24px"}}>اتبع الخطوات أدناه. بمجرد إكمال خطوة، حدد المربع لفتح القسم التالي.</p>
+            <style>{`
+              #page4 .preonboarding-intro {
+                display: grid;
+                grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+                gap: 28px;
+                align-items: stretch;
+                margin-bottom: 28px;
+              }
+              #page4 .preonboarding-copy {
+                border: 1px solid var(--border-color);
+                background: #fff;
+                padding: 28px;
+              }
+              #page4 .preonboarding-copy h1 { margin-bottom: 12px; }
+              #page4 .preonboarding-copy p {
+                color: var(--text-muted);
+                font-size: 1.05rem;
+                line-height: 1.65;
+                margin: 0;
+                max-width: 760px;
+              }
+              #page4 .setup-status {
+                border: 1px solid var(--border-color);
+                background: #f8fafc;
+                padding: 28px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 18px;
+              }
+              #page4 .setup-status strong {
+                display: block;
+                color: var(--secondary-color);
+                font-size: 1.1rem;
+                margin-bottom: 6px;
+              }
+              #page4 .setup-status span {
+                color: var(--text-muted);
+                font-size: 0.95rem;
+                line-height: 1.5;
+              }
+              #page4 .setup-status-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                border: 1px solid var(--border-color);
+                background: #fff;
+              }
+              #page4 .setup-status-cell {
+                padding: 14px;
+                border-right: 1px solid var(--border-color);
+              }
+              #page4 .setup-status-cell:last-child { border-right: 0; }
+              #page4 .setup-status-cell b {
+                display: block;
+                color: var(--primary-color);
+                font-family: var(--font-display);
+                font-size: 2rem;
+                line-height: 1;
+                letter-spacing: 0;
+              }
+              #page4 .setup-status-cell small {
+                color: var(--text-muted);
+                font-size: 0.78rem;
+                font-weight: 700;
+                text-transform: uppercase;
+              }
+              #page4 .preonboarding-task-map {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                border: 1px solid var(--border-color);
+                margin-bottom: 24px;
+                background: #fff;
+              }
+              #page4 .preonboarding-task-map a {
+                min-height: 118px;
+                padding: 18px;
+                border-right: 1px solid var(--border-color);
+                border-bottom: 1px solid var(--border-color);
+                text-decoration: none;
+                color: var(--text-main);
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                transition: background 0.2s ease, color 0.2s ease;
+              }
+              #page4 .preonboarding-task-map a:nth-child(3n) { border-right: 0; }
+              #page4 .preonboarding-task-map a:nth-last-child(-n+3) { border-bottom: 0; }
+              #page4 .preonboarding-task-map a:hover {
+                background: #fff3ed;
+                color: var(--primary-color);
+              }
+              #page4 .task-map-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+              }
+              #page4 .task-map-top i {
+                color: var(--primary-color);
+                font-size: 1.45rem;
+              }
+              #page4 .task-map-top span {
+                color: var(--text-muted);
+                font-size: 0.78rem;
+                font-weight: 800;
+                text-transform: uppercase;
+              }
+              #page4 .preonboarding-task-map b {
+                font-size: 1rem;
+                line-height: 1.3;
+              }
+              #page4 .checklist-item {
+                display: grid;
+                grid-template-columns: 1fr;
+                margin-bottom: 12px;
+              }
+              #page4 .checklist-item.locked {
+                opacity: 1;
+                background: var(--bg-card);
+                border-color: var(--border-color);
+              }
+              #page4 .checklist-header {
+                min-height: 74px;
+              }
+              #page4 .checklist-header-left {
+                min-width: 0;
+              }
+              #page4 .item-title {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+              }
+              #page4 .item-title::after {
+                content: "Optional guide";
+                color: var(--text-muted);
+                background: #f1f5f9;
+                border: 1px solid var(--border-color);
+                padding: 3px 8px;
+                font-size: 0.72rem;
+                font-weight: 800;
+                text-transform: uppercase;
+              }
+              .ar-active #page4 .item-title::after { content: "دليل اختياري"; }
+              #page4 .checklist-item.is-open:not(.completed) {
+                box-shadow: none;
+                border-color: var(--primary-color);
+              }
+              #page4 .checklist-item.completed {
+                border-color: rgba(22, 163, 74, 0.35);
+                background: #f8fff9;
+              }
+              #page4 .accordion-body {
+                background: #fff;
+              }
+              #page4 .download-box {
+                box-shadow: none;
+                border: 1px solid var(--border-color);
+              }
+              @media (max-width: 980px) {
+                #page4 .preonboarding-intro { grid-template-columns: 1fr; }
+                #page4 .preonboarding-task-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                #page4 .preonboarding-task-map a:nth-child(3n) { border-right: 1px solid var(--border-color); }
+                #page4 .preonboarding-task-map a:nth-child(2n) { border-right: 0; }
+                #page4 .preonboarding-task-map a:nth-last-child(-n+3) { border-bottom: 1px solid var(--border-color); }
+                #page4 .preonboarding-task-map a:nth-last-child(-n+2) { border-bottom: 0; }
+              }
+              @media (max-width: 640px) {
+                #page4 .preonboarding-copy,
+                #page4 .setup-status { padding: 20px; }
+                #page4 .preonboarding-task-map { grid-template-columns: 1fr; }
+                #page4 .preonboarding-task-map a,
+                #page4 .preonboarding-task-map a:nth-child(2n),
+                #page4 .preonboarding-task-map a:nth-child(3n) {
+                  border-right: 0;
+                  border-bottom: 1px solid var(--border-color);
+                }
+                #page4 .preonboarding-task-map a:last-child { border-bottom: 0; }
+                #page4 .setup-status-grid { grid-template-columns: 1fr; }
+                #page4 .setup-status-cell {
+                  border-right: 0;
+                  border-bottom: 1px solid var(--border-color);
+                }
+                #page4 .setup-status-cell:last-child { border-bottom: 0; }
+              }
+            `}</style>
+            <div className="preonboarding-intro">
+              <div className="preonboarding-copy">
+                <h1 className="lang-en">Pre-Onboarding Setup</h1>
+                <h1 className="lang-ar">تجهيز ما قبل التدريب</h1>
+                <p className="lang-en">
+                  Complete this like a normal account setup checklist. Open any item you need, use the action link, then tick it when done. Nothing is hidden or locked.
+                </p>
+                <p className="lang-ar">
+                  أكمل هذه الصفحة كقائمة تجهيز عادية للحساب. افتح أي بند تحتاجه، استخدم رابط الإجراء، ثم حدده عند الانتهاء. لا توجد خطوات مخفية أو مقفلة.
+                </p>
+              </div>
+              <div className="setup-status">
+                <div>
+                  <strong className="lang-en">Before the live session</strong>
+                  <strong className="lang-ar">قبل الجلسة المباشرة</strong>
+                  <span className="lang-en">The aim is simply to make sure the software, license and reference links are ready before onboarding.</span>
+                  <span className="lang-ar">الهدف هو التأكد فقط من جاهزية البرنامج والترخيص وروابط المراجع قبل التدريب.</span>
+                </div>
+                <div className="setup-status-grid">
+                  <div className="setup-status-cell">
+                    <b>6</b>
+                    <small className="lang-en">Items</small>
+                    <small className="lang-ar">بنود</small>
+                  </div>
+                  <div className="setup-status-cell">
+                    <b>15</b>
+                    <small className="lang-en">Minutes</small>
+                    <small className="lang-ar">دقيقة</small>
+                  </div>
+                  <div className="setup-status-cell">
+                    <b>1</b>
+                    <small className="lang-en">Session ready</small>
+                    <small className="lang-ar">جاهز للجلسة</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="preonboarding-task-map" aria-label="Pre-onboarding quick links">
+              {PRE_ONBOARDING_TASKS.map((task, index) => (
+                <a key={task.titleEn} href={`#it${index + 1}`} onClick={(event) => {
+                  event.preventDefault();
+                  const item = document.getElementById(`it${index + 1}`);
+                  item?.classList.add("is-open");
+                  item?.scrollIntoView({ behavior: "smooth", block: "center" });
+                }}>
+                  <div className="task-map-top">
+                    <i className={`ph ${task.icon}`}></i>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                  </div>
+                  <b className="lang-en">{task.titleEn}</b>
+                  <b className="lang-ar">{task.titleAr}</b>
+                </a>
+              ))}
+            </div>
             <div className="checklist-item is-open" id="it1">
               <div className="checklist-header" onClick={() => toggleAccordion(1)}>
                 <div className="checklist-header-left">
@@ -1201,7 +1498,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <div className="checklist-item locked" id="it2">
+            <div className="checklist-item" id="it2">
               <div className="checklist-header" onClick={() => toggleAccordion(2)}>
                 <div className="checklist-header-left">
                   <input type="checkbox" className="check-box" id="c2" onClick={(event) => event.stopPropagation()} onChange={() => markStep(2)} />
@@ -1329,7 +1626,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <div className="checklist-item locked" id="it3">
+            <div className="checklist-item" id="it3">
               <div className="checklist-header" onClick={() => toggleAccordion(3)}>
                 <div className="checklist-header-left">
                   <input type="checkbox" className="check-box" id="c3" onClick={(event) => event.stopPropagation()} onChange={() => markStep(3)} />
@@ -1479,7 +1776,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <div className="checklist-item locked" id="it4">
+            <div className="checklist-item" id="it4">
               <div className="checklist-header" onClick={() => toggleAccordion(4)}>
                 <div className="checklist-header-left">
                   <input type="checkbox" className="check-box" id="c4" onClick={(event) => event.stopPropagation()} onChange={() => markStep(4)} />
@@ -1599,7 +1896,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <div className="checklist-item locked" id="it5">
+            <div className="checklist-item" id="it5">
               <div className="checklist-header" onClick={() => toggleAccordion(5)}>
                 <div className="checklist-header-left">
                   <input type="checkbox" className="check-box" id="c5" onClick={(event) => event.stopPropagation()} onChange={() => markStep(5)} />
@@ -1711,7 +2008,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <div className="checklist-item locked" id="it6">
+            <div className="checklist-item" id="it6">
               <div className="checklist-header" onClick={() => toggleAccordion(6)}>
                 <div className="checklist-header-left">
                   <input type="checkbox" className="check-box" id="c6" onClick={(event) => event.stopPropagation()} onChange={finalValidate} />
